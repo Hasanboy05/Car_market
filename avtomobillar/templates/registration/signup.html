@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ro'yxatdan o'tish | AVTOBOZOR</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            font-family: Arial, sans-serif;
+
+            background:
+                radial-gradient(circle at 15% 20%, rgba(16,185,129,.25), transparent 30%),
+                radial-gradient(circle at 85% 80%, rgba(52,211,153,.2), transparent 30%),
+                linear-gradient(135deg, #022c22, #064e3b, #047857);
+
+            overflow-x: hidden;
+        }
+
+        /* Orqa fondagi dekorativ doiralar */
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(2px);
+            pointer-events: none;
+            animation: float 7s ease-in-out infinite;
+        }
+
+        body::before {
+            width: 300px;
+            height: 300px;
+            background: rgba(16,185,129,.12);
+            top: -100px;
+            left: -80px;
+        }
+
+        body::after {
+            width: 250px;
+            height: 250px;
+            background: rgba(110,231,183,.12);
+            bottom: -80px;
+            right: -60px;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-25px);
+            }
+        }
+
+        /* Asosiy karta */
+        .register-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 700px;
+
+            background: rgba(255,255,255,.97);
+            padding: 55px 65px;
+            border-radius: 28px;
+
+            box-shadow: 0 30px 90px rgba(0,0,0,.3);
+
+            animation: appear .8s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Logo */
+        .logo {
+            text-align: center;
+            color: #047857;
+            font-size: 40px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+        }
+
+        .logo span {
+            color: #10b981;
+        }
+
+        /* Sarlavha */
+        h2 {
+            text-align: center;
+            color: #064e3b;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 35px;
+        }
+
+        /* Form */
+        form p {
+            margin-bottom: 23px;
+        }
+
+        form label {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+
+        form input {
+            width: 100%;
+            padding: 17px 18px;
+
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+
+            outline: none;
+            font-size: 17px;
+            color: #1e293b;
+
+            transition: all .3s ease;
+        }
+
+        form input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 5px rgba(16,185,129,.13);
+            transform: translateY(-2px);
+        }
+
+        /* Django yordamchi matnlari */
+        .helptext {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+
+        form ul {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 8px 0 0 20px;
+        }
+
+        /* Xatoliklar */
+        .errorlist {
+            color: #dc2626;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 8px 0;
+            list-style: none;
+        }
+
+        /* Ro'yxatdan o'tish tugmasi */
+        .register-btn {
+            width: 100%;
+            padding: 19px;
+
+            border: none;
+            border-radius: 13px;
+
+            background: linear-gradient(135deg, #059669, #10b981);
+
+            color: white;
+            font-size: 19px;
+            font-weight: 800;
+
+            cursor: pointer;
+            transition: all .3s ease;
+            box-shadow: 0 8px 20px rgba(16,185,129,.2);
+        }
+
+        .register-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 28px rgba(16,185,129,.35);
+            background: linear-gradient(135deg, #047857, #059669);
+        }
+
+        .register-btn:active {
+            transform: scale(.98);
+        }
+
+        /* Pastki qism */
+        .bottom-text {
+            text-align: center;
+            margin-top: 28px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .bottom-text a {
+            color: #059669;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .bottom-text a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #94a3b8;
+            font-size: 12px;
+            letter-spacing: .5px;
+        }
+
+        /* Telefon ekranlari */
+        @media(max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .register-card {
+                padding: 35px 23px;
+                border-radius: 20px;
+            }
+
+            .logo {
+                font-size: 31px;
+            }
+
+            h2 {
+                font-size: 26px;
+            }
+
+            .subtitle {
+                font-size: 14px;
+                margin-bottom: 25px;
+            }
+
+            form input {
+                padding: 15px;
+                font-size: 15px;
+            }
+
+            .register-btn {
+                padding: 16px;
+                font-size: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="register-card">
+
+        <div class="logo">
+            AVTO<span>BOZOR</span>
+        </div>
+
+        <h2>Hisob yaratish</h2>
+
+        <p class="subtitle">
+            AVTOBOZOR platformasiga xush kelibsiz!
+            O'z hisobingizni yarating.
+        </p>
+
+        
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Ro‘yxatdan o‘tish</button>
+</form>
+
+        <div class="bottom-text">
+            AVTOBOZOR — Ishonchli avtomobil bozori
+        </div>
+
+        <div class="footer">
+            © 2026 AVTOBOZOR. Barcha huquqlar himoyalangan.
+        </div>
+
+    </div>
+
+</body>
+</html>
+```

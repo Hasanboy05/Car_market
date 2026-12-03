@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirish | AVTOBOZOR</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #063b32, #087f5b, #102b35);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 480px;
+            background: #fff;
+            padding: 45px;
+            border-radius: 22px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+            animation: appear 0.7s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            color: #102b35;
+            font-size: 29px;
+            font-weight: 800;
+            margin-bottom: 30px;
+        }
+
+        .logo span {
+            color: #0b9b70;
+        }
+
+        h1 {
+            color: #172033;
+            font-size: 27px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7b8794;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        form p {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #344054;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dce3e8;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #0b9b70;
+            box-shadow: 0 0 0 3px rgba(11, 155, 112, 0.12);
+        }
+
+        .errorlist {
+            color: #d92d20;
+            font-size: 13px;
+            list-style: none;
+            margin: 7px 0;
+        }
+
+        .form-error {
+            background: #fff1f0;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: #0b9b70;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #087f5b;
+            transform: translateY(-2px);
+        }
+
+        .bottom-text {
+            text-align: center;
+            margin-top: 25px;
+            color: #7b8794;
+            font-size: 14px;
+        }
+
+        .bottom-text a {
+            color: #0b9b70;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .bottom-text a:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #667085;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        @media (max-width: 500px) {
+            .login-card {
+                padding: 30px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+    <div class="logo">AVTO<span>BOZOR</span></div>
+
+    <h1>Hisobingizga kiring</h1>
+    <p class="subtitle">Davom etish uchun login va parolingizni kiriting</p>
+
+    {% if form.errors %}
+        <div class="form-error">
+            Login yoki parol noto‘g‘ri. Qaytadan urinib ko‘ring.
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <p>
+            <label for="{{ form.username.id_for_label }}">Foydalanuvchi nomi</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+        </p>
+
+        <p>
+            <label for="{{ form.password.id_for_label }}">Parol</label>
+            {{ form.password }}
+            {{ form.password.errors }}
+        </p>
+
+        {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <button type="submit">Kirish</button>
+    </form>
+
+    <div class="bottom-text">
+        Hisobingiz yo‘qmi?
+        <a href="{% url 'royxatdan_otish' %}">Ro‘yxatdan o‘ting</a>
+    </div>
+
+    <a href="{% url 'avtomobillar_royxati' %}" class="back-link">
+        ← Asosiy sahifaga qaytish
+    </a>
+
+</div>
+
+</body>
+</html>

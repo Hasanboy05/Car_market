@@ -1,4 +1,4 @@
-
+{% load static %}
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -11,21 +11,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Inter', sans-serif;
-            background: #f5f6f8;
+            background: #c9ced9;
             color: #172033;
         }
 
         header {
             background: #101b2d;
             padding: 22px 8%;
+            position: relative;
+            z-index: 10;
         }
 
         .navbar {
@@ -36,35 +34,192 @@
             justify-content: space-between;
         }
 
-        .logo {
-            font-size: 27px;
-            font-weight: 800;
-            color: white;
-            letter-spacing: -1px;
-        }
+        .logo { font-size: 27px; font-weight: 800; color: white; letter-spacing: -1px; }
+        .logo span { color: #ff7139; }
 
-        .logo span {
-            color: #ff7139;
-        }
+        .auth-buttons { display: flex; align-items: center; gap: 12px; }
 
-        .nav-text {
-            color: #c5ccda;
+        .auth-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 9px;
             font-size: 14px;
+            font-weight: 700;
+            transition: 0.3s ease;
+            cursor: pointer;
         }
 
-        .hero {
+        .login-btn { color: white; border: 1px solid #64748b; background: transparent; }
+        .login-btn:hover { background: #26364d; }
+
+        .register-btn { background: #ff7139; color: white; border: 1px solid #ff7139; }
+        .register-btn:hover {
+            background: #e95d28;
+            border-color: #e95d28;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(255, 113, 57, 0.25);
+        }
+
+        .customer-name {
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-form { margin: 0; }
+
+        .logout-btn {
+            background: transparent;
+            color: white;
+            border: 1px solid #64748b;
+            padding: 12px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover { background: #ff7139; border-color: #ff7139; }
+
+        /* MENYU */
+
+        .menu {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .menu a, .menu summary {
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .menu a:hover, .menu summary:hover, .menu .active { background: #ff7139; }
+        .menu details { position: relative; }
+        .menu summary { list-style: none; }
+
+        .dropdown {
+            position: absolute;
+            top: 45px;
+            left: 0;
+            min-width: 170px;
+            display: flex;
+            flex-direction: column;
+            background: #101b2d;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        /* BIZ HAQIMIZDA */
+
+        .info-section {
+            width: 84%;
+            max-width: 1300px;
+            margin: 55px auto 0;
+            background: white;
+            padding: 35px;
+            border-radius: 14px;
+            text-align: center;
+        }
+
+        .info-section h2 { margin-bottom: 14px; }
+        .info-section p { color: #778294; line-height: 1.8; }
+
+        /* ALOQA */
+
+        .contact {
+            width: 84%;
+            max-width: 1300px;
+            margin: 55px auto 0;
+            padding: 45px 30px;
             background: #101b2d;
             color: white;
-            padding: 85px 8% 105px;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .contact h2 { font-size: 30px; margin-bottom: 10px; }
+        .contact > p { color: #c3ccda; margin-bottom: 30px; }
+
+        .contact-grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        }
+
+        .contact-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 24px 12px;
+            border: 1px solid #2b3a55;
+            border-radius: 14px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+            transition: 0.3s;
+        }
+
+        a.contact-card:hover { border-color: #ff7139; transform: translateY(-5px); }
+
+        .contact-card svg {
+            width: 30px;
+            height: 30px;
+            fill: none;
+            stroke: #ff7139;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .contact-card small { color: #8f9bb0; }
+
+        /* PORSCHE BANNER */
+
+        .hero {
             position: relative;
+            min-height: 550px;
+            display: flex;
+            align-items: center;
+            padding: 80px 8%;
             overflow: hidden;
+            color: white;
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(10, 20, 36, 0.97) 0%,
+                    rgba(10, 20, 36, 0.82) 40%,
+                    rgba(10, 20, 36, 0.18) 100%
+                ),
+                url("{% static 'images/porsche-banner.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
         }
 
         .hero-content {
             max-width: 1300px;
+            width: 100%;
             margin: auto;
             position: relative;
-            z-index: 1;
+            z-index: 2;
         }
 
         .hero-label {
@@ -72,73 +227,53 @@
             color: #ff895e;
             font-size: 13px;
             font-weight: 700;
-            letter-spacing: 2px;
-            margin-bottom: 20px;
+            letter-spacing: 3px;
+            margin-bottom: 22px;
         }
 
         .hero h1 {
-            font-size: clamp(34px, 5vw, 58px);
+            font-size: clamp(36px, 5vw, 62px);
             line-height: 1.15;
             max-width: 650px;
             font-weight: 800;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
-        .hero h1 span {
-            color: #ff7139;
+        .hero h1 span { color: #ff7139; }
+        .hero p { color: #d0d7e2; font-size: 16px; line-height: 1.8; max-width: 500px; }
+
+        .hero-button {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 15px 25px;
+            background: #ff7139;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: 0.3s;
         }
 
-        .hero p {
-            color: #b7c1d1;
-            font-size: 16px;
-            line-height: 1.8;
-            max-width: 530px;
+        .hero-button:hover {
+            background: #e95d28;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 113, 57, 0.3);
         }
 
-        .hero-decoration {
-            position: absolute;
-            right: 8%;
-            top: 10%;
-            width: 280px;
-            height: 280px;
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 50%;
-        }
-
-        .hero-decoration::before {
-            content: "";
-            position: absolute;
-            inset: 35px;
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 50%;
-        }
+        /* AVTOMOBILLAR */
 
         .container {
             width: 84%;
             max-width: 1300px;
-            margin: -35px auto 0;
+            margin: 55px auto 0;
             position: relative;
             z-index: 2;
         }
 
-        .section-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-        }
-
-        .section-heading h2 {
-            font-size: 27px;
-            font-weight: 800;
-            color: #172033;
-        }
-
-        .section-heading p {
-            color: #8993a3;
-            font-size: 13px;
-            margin-top: 8px;
-        }
+        .section-heading { margin-bottom: 30px; }
+        .section-heading h2 { font-size: 27px; font-weight: 800; color: #172033; }
+        .section-heading p { color: #8993a3; font-size: 13px; margin-top: 8px; }
 
         .cars {
             display: grid;
@@ -159,12 +294,7 @@
             box-shadow: 0 18px 40px rgba(20, 35, 60, 0.10);
         }
 
-        .car-image {
-            height: 220px;
-            background: #e9edf3;
-            overflow: hidden;
-            position: relative;
-        }
+        .car-image { height: 220px; background: #e9edf3; overflow: hidden; position: relative; }
 
         .car-image img {
             width: 100%;
@@ -174,9 +304,7 @@
             transition: 0.5s;
         }
 
-        .car-card:hover .car-image img {
-            transform: scale(1.05);
-        }
+        .car-card:hover .car-image img { transform: scale(1.05); }
 
         .no-image {
             height: 100%;
@@ -186,23 +314,9 @@
             font-size: 75px;
         }
 
-        .car-info {
-            padding: 23px;
-        }
-
-        .car-info h3 {
-            font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 20px;
-            color: #172033;
-        }
-
-        .car-info p {
-            color: #778294;
-            font-size: 13px;
-            margin-bottom: 13px;
-            line-height: 1.5;
-        }
+        .car-info { padding: 23px; }
+        .car-info h3 { font-size: 20px; font-weight: 700; margin-bottom: 20px; color: #172033; }
+        .car-info p { color: #778294; font-size: 13px; margin-bottom: 13px; line-height: 1.5; }
 
         .price {
             color: #ff7139 !important;
@@ -227,9 +341,7 @@
             transition: 0.3s;
         }
 
-        .detail-btn:hover {
-            background: #ff7139;
-        }
+        .detail-btn:hover { background: #ff7139; }
 
         .empty {
             background: white;
@@ -250,43 +362,25 @@
         }
 
         @media (max-width: 1000px) {
-            .cars {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
+            .cars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .navbar { flex-wrap: wrap; gap: 12px; }
+            .menu { order: 3; width: 100%; }
         }
 
         @media (max-width: 650px) {
-            header {
-                padding: 20px 5%;
-            }
-
-            .logo {
-                font-size: 22px;
-            }
-
-            .hero {
-                padding: 65px 6% 85px;
-            }
-
-            .hero-decoration {
-                right: -120px;
-            }
-
-            .container {
-                width: 90%;
-            }
-
-            .cars {
-                grid-template-columns: 1fr;
-            }
-
-            .section-heading h2 {
-                font-size: 22px;
-            }
-
-            .car-image {
-                height: 210px;
-            }
+            header { padding: 18px 5%; }
+            .navbar { gap: 12px; flex-wrap: wrap; }
+            .logo { font-size: 22px; }
+            .auth-buttons { gap: 7px; flex-wrap: wrap; }
+            .auth-btn, .logout-btn { padding: 10px 12px; font-size: 12px; }
+            .customer-name { font-size: 12px; }
+            .hero { min-height: 480px; padding: 65px 6%; background-position: 60% center; }
+            .hero h1 { font-size: 37px; }
+            .hero p { font-size: 14px; }
+            .container { width: 90%; margin-top: 40px; }
+            .cars { grid-template-columns: 1fr; }
+            .section-heading h2 { font-size: 22px; }
+            .car-image { height: 210px; }
         }
     </style>
 </head>
@@ -295,46 +389,86 @@
 
 <header>
     <div class="navbar">
-        <div class="logo">AVTO<span>BOZOR</span></div>
-        <div class="nav-text">Avtomobillar bozori</div>
+
+        <div class="logo">
+            AVTO<span>BOZOR</span>
+        </div>
+
+        <nav class="menu">
+            <a href="/avtomobillar/" class="active">Bosh sahifa</a>
+            <a href="#avtomobillar">Avtomobillar</a>
+
+            <details>
+                <summary>Kategoriyalar ▾</summary>
+                <div class="dropdown">
+                    <a href="#avtomobillar">Sedan</a>
+                    <a href="#avtomobillar">Krossover</a>
+                    <a href="#avtomobillar">Elektromobil</a>
+                </div>
+            </details>
+
+            <a href="#haqimizda">Biz haqimizda</a>
+            <a href="#aloqa">Aloqa</a>
+        </nav>
+
+        <div class="auth-buttons">
+            {% if user.is_authenticated %}
+                <div class="customer-name">
+                    👤
+                    {% if user.first_name or user.last_name %}
+                        {{ user.first_name }} {{ user.last_name }}
+                    {% else %}
+                        {{ user.username }}
+                    {% endif %}
+                </div>
+
+                <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Chiqish</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="auth-btn login-btn">Kirish</a>
+
+                <a href="{% url 'royxatdan_otish' %}" class="auth-btn register-btn">
+                    <span>👤</span>
+                    Ro‘yxatdan o‘tish
+                </a>
+            {% endif %}
+        </div>
     </div>
 </header>
 
 <section class="hero">
-    <div class="hero-decoration"></div>
-
     <div class="hero-content">
-        <div class="hero-label">AVTOBOZORGA XUSH KELIBSIZ</div>
+        <div class="hero-label">PREMIUM AVTOMOBILLAR</div>
 
         <h1>
-            O'zingizga mos
+            Orzuingizdagi
             <span>avtomobilni</span>
-            toping!
+            tanlang!
         </h1>
 
         <p>
-            Orzuingizdagi avtomobilni biz bilan toping.
-            Eng yaxshi avtomobillar va qulay narxlar
+            AVTOBOZOR — eng yaxshi avtomobillar,
+            qulay narxlar va ishonchli tanlov
             bir joyda.
         </p>
+
+        <a href="#avtomobillar" class="hero-button">Avtomobillarni ko‘rish →</a>
     </div>
 </section>
 
-<div class="container">
+<div class="container" id="avtomobillar">
 
     <div class="section-heading">
-        <div>
-             <br><br>
-            
-        </div>
+        <h2>Bizning avtomobillar</h2>
+        <p>O‘zingizga mos avtomobilni tanlang</p>
     </div>
 
     <div class="cars">
-
         {% for avtomobil in avtomobillar %}
 
         <div class="car-card">
-
             <div class="car-image">
                 {% if avtomobil.rasm %}
                     <img src="{{ avtomobil.rasm.url }}"
@@ -345,7 +479,6 @@
             </div>
 
             <div class="car-info">
-
                 <h3>{{ avtomobil.marka }} {{ avtomobil.model }}</h3>
 
                 <p>📅 Ishlab chiqarilgan yili: {{ avtomobil.yil }}</p>
@@ -354,32 +487,84 @@
                     {{ avtomobil.kategoriya|default:"Kategoriya tanlanmagan" }}
                 </p>
 
-              <p class="price">
-                {% if avtomobil.valyuta == 'USD' %}
-                $ {{ avtomobil.narx }}
-                {% else %}
-                {{ avtomobil.narx }} so'm
-                 {% endif %}
-              </p>
+                <p class="price">
+                    {% if avtomobil.valyuta == 'USD' %}
+                        $ {{ avtomobil.narx }}
+                    {% else %}
+                        {{ avtomobil.narx }} so'm
+                    {% endif %}
+                </p>
 
-                <a href="{% url 'avtomobil_detail' avtomobil.id %}"
-                   class="detail-btn">
+                <a href="{% url 'avtomobil_detail' avtomobil.id %}" class="detail-btn">
                     Batafsil ma'lumot →
                 </a>
-
             </div>
         </div>
 
         {% empty %}
 
-        <div class="empty">
-            Hozircha avtomobillar mavjud emas.
-        </div>
+        <div class="empty">Hozircha avtomobillar mavjud emas.</div>
 
         {% endfor %}
-
     </div>
 </div>
+
+<section class="info-section" id="haqimizda">
+    <h2>Biz haqimizda</h2>
+    <p>
+        AVTOBOZOR — avtomobil sotish va xarid qilish uchun qulay platforma.
+        Bu yerda avtomobillarni ko'rishingiz, ular haqida batafsil
+        ma'lumot olishingiz va o'z avtomobilingizni qo'shishingiz mumkin.
+    </p>
+
+    <h3 style="margin:25px 0 18px;">Bizning salonlar</h3>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px;">
+        <img src="{% static 'images/salon1.jpg' %}" alt="Birinchi salon"
+             style="width:100%; height:200px; object-fit:cover; border-radius:12px;">
+        <img src="{% static 'images/salon2.jpg' %}" alt="Ikkinchi salon"
+             style="width:100%; height:200px; object-fit:cover; border-radius:12px;">
+        <img src="{% static 'images/salon3.jpg' %}" alt="Uchinchi salon"
+             style="width:100%; height:200px; object-fit:cover; border-radius:12px;">
+    </div>
+</section>
+
+<section class="contact" id="aloqa">
+    <h2>Aloqa</h2>
+    <p>Savolingiz bormi? Biz bilan bog'laning.</p>
+
+    <div class="contact-grid">
+        <a class="contact-card" href="tel:+998901234567">
+            <svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
+            <small>Telefon</small>
+            +998 90 123 45 67
+        </a>
+
+        <a class="contact-card" href="mailto:info@example.com">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            <small>Email</small>
+            info@example.com
+        </a>
+
+        <a class="contact-card" href="https://t.me/Xasanb_oy" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 2.5 2.5 7L21 3zM10 13l11-10"/></svg>
+            <small>Telegram</small>
+            @Xasanb_oy
+        </a>
+
+        <div class="contact-card">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <small>Manzil</small>
+            Toshkent shahri
+        </div>
+
+        <div class="contact-card">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <small>Ish vaqti</small>
+            Du–Sha, 09:00–18:00
+        </div>
+    </div>
+</section>
 
 <footer>
     © 2026 AVTOBOZOR — Barcha huquqlar himoyalangan.

@@ -1,10 +1,11 @@
+
 from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
+
 from .models import Avtomobil, Kategoriya, AvtomobilRasmi
 
 
-# Bir vaqtda bir nechta fayl tanlash uchun maydon
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
@@ -16,19 +17,20 @@ class MultipleFileField(forms.FileField):
 
     def clean(self, data, initial=None):
         single_clean = super().clean
+
         if isinstance(data, (list, tuple)):
-            result = [single_clean(d, initial) for d in data]
+            result = [single_clean(item, initial) for item in data]
         else:
             result = [single_clean(data, initial)]
-        return [f for f in result if f]
+
+        return [file for file in result if file]
 
 
 class AvtomobilAdminForm(forms.ModelForm):
     galereya = MultipleFileField(
         required=False,
         label="Galereya rasmlari",
-        help_text="Bir nechta rasmni birdan tanlang (Ctrl yoki Shift bilan). "
-                  "Turini keyin 'Avtomobil rasmlari' tabida o'zgartirish mumkin."
+        help_text="Bir nechta rasmni birdan tanlang."
     )
 
     class Meta:
@@ -41,7 +43,6 @@ class AvtomobilRasmiInline(admin.TabularInline):
     extra = 1
     fields = ('rasm', 'turi', 'rasm_korish')
     readonly_fields = ('rasm_korish',)
-    show_change_link = True
 
     def rasm_korish(self, obj):
         if obj and obj.pk and obj.rasm:
@@ -58,11 +59,33 @@ class AvtomobilRasmiInline(admin.TabularInline):
 @admin.register(Avtomobil)
 class AvtomobilAdmin(admin.ModelAdmin):
     form = AvtomobilAdminForm
-    list_display = ('marka', 'model', 'yil', 'narx', 'kategoriya')
+
+    list_display = (
+        'marka',
+        'kategoriya',
+        'yil',
+        'narx',
+        'valyuta',
+    )
+
+    list_filter = (
+        'marka',
+        'kategoriya',
+        'yil',
+        'valyuta',
+    )
+
+    search_fields = (
+        'marka',
+        'kategoriya__nomi',
+        'telefon',
+    )
+
     inlines = [AvtomobilRasmiInline]
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
+
         for fayl in form.cleaned_data.get('galereya') or []:
             AvtomobilRasmi.objects.create(
                 avtomobil=form.instance,
@@ -74,8 +97,15 @@ class AvtomobilAdmin(admin.ModelAdmin):
 @admin.register(Kategoriya)
 class KategoriyaAdmin(admin.ModelAdmin):
     list_display = ('id', 'nomi')
+    search_fields = ('nomi',)
 
 
 @admin.register(AvtomobilRasmi)
 class AvtomobilRasmiAdmin(admin.ModelAdmin):
     list_display = ('avtomobil', 'turi')
+    list_filter = ('turi',)
+    search_fields = (
+        'avtomobil__marka',
+        'avtomobil__kategoriya__nomi',
+    )
+

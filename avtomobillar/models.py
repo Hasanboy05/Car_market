@@ -2,6 +2,7 @@
 from django.db import models
 
 
+# Avtomobil kategoriyalari
 class Kategoriya(models.Model):
     nomi = models.CharField(max_length=100)
 
@@ -9,6 +10,7 @@ class Kategoriya(models.Model):
         return self.nomi
 
 
+# Avtomobillar
 class Avtomobil(models.Model):
 
     VALYUTA_TANLOV = [
@@ -17,9 +19,22 @@ class Avtomobil(models.Model):
     ]
 
     marka = models.CharField(max_length=100)
-    model = models.CharField(max_length=100)
+
+    # Model o'rniga kategoriya
+    kategoriya = models.ForeignKey(
+        Kategoriya,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='avtomobillar'
+    )
+
     yil = models.PositiveIntegerField()
-    narx = models.DecimalField(max_digits=12, decimal_places=2)
+
+    narx = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
 
     valyuta = models.CharField(
         max_length=3,
@@ -27,13 +42,14 @@ class Avtomobil(models.Model):
         default='UZS'
     )
 
+    # Asosiy rasm
     rasm = models.ImageField(
         upload_to='avtomobillar/',
         blank=True,
         null=True
     )
 
-    # Yangi ma'lumotlar
+    # Qo'shimcha ma'lumotlar
     yurgan_masofa = models.PositiveIntegerField(
         null=True,
         blank=True,
@@ -61,19 +77,11 @@ class Avtomobil(models.Model):
         help_text="Telegram username, masalan: @username"
     )
 
-    kategoriya = models.ForeignKey(
-        Kategoriya,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='avtomobillar'
-    )
-
     def __str__(self):
-        return f"{self.marka} {self.model}"
+        return f"{self.marka} - {self.kategoriya or 'Kategoriya tanlanmagan'}"
 
 
-# Avtomobil uchun bir nechta rasm
+# Avtomobil galereyasi
 class AvtomobilRasmi(models.Model):
 
     RASM_TURLARI = [
@@ -95,10 +103,10 @@ class AvtomobilRasmi(models.Model):
     turi = models.CharField(
         max_length=20,
         choices=RASM_TURLARI,
-        default='tashqi'          # <-- qo'shildi
+        default='tashqi'
     )
 
-    class Meta:                    # <-- qo'shildi
+    class Meta:
         verbose_name = "Avtomobil rasmi"
         verbose_name_plural = "Avtomobil rasmlari"
 
