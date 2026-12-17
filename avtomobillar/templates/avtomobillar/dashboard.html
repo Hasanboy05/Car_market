@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+
+{% block title %}Shaxsiy kabinet | AVTOBOZOR{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrap">
+
+    <div class="dashboard-header">
+        <div>
+            <h1>
+                Xush kelibsiz {% if user.first_name or user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.username }}{% endif %}
+            </h1>
+            <p>
+                Bu yerda avtomobil e'lonlaringizni qo'shishingiz, tahrirlashingiz, holatini boshqarishingiz va sevimlilarni ko'rishingiz mumkin.
+            </p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="{% url 'avtomobil_qoshish' %}" class="btn-primary">+ Avtomobil e'lon qilish</a>
+            <a href="{% url 'avtomobillar_royxati' %}" class="btn-secondary">Katalogga o‘tish</a>
+            {% if user.is_staff %}
+                <a href="{% url 'admin:index' %}" class="btn-dark">Admin panel</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span>Jami e'lonlarim</span>
+            <strong>{{ statistika.jami }}</strong>
+        </div>
+        <div class="stat-card">
+            <span>Hozir sotuvda</span>
+            <strong>{{ statistika.faol }}</strong>
+        </div>
+        <div class="stat-card">
+            <span>Sotilgan</span>
+            <strong>{{ statistika.sotildi }}</strong>
+        </div>
+        <div class="stat-card">
+            <span>Jami ko‘rishlar</span>
+            <strong>{{ statistika.korishlar }}</strong>
+        </div>
+    </div>
+
+    {% if kutilayotgan_buyurtmalar %}
+    <!-- TASDIQLASH KUTILAYOTGAN BUYURTMALAR -->
+    <section class="dash-panel" style="border-color:#fed7aa; background:#fffaf5;">
+        <div class="dash-panel-head">
+            <h2>⏳ Tasdiqlash kutilayotgan buyurtmalar ({{ kutilayotgan_buyurtmalar|length }})</h2>
+        </div>
+
+        <div class="my-cars-list">
+            {% for buyurtma in kutilayotgan_buyurtmalar %}
+            <div class="my-car-row" style="background:#ffffff;">
+                <div class="my-car-thumb">
+                    {% if buyurtma.avtomobil.rasm %}
+                        <img src="{{ buyurtma.avtomobil.rasm.url }}" alt="{{ buyurtma.avtomobil }}">
+                    {% else %}
+                        <span style="font-size:38px;">🚘</span>
+                    {% endif %}
+                </div>
+
+                <div class="my-car-meta">
+                    <h3>
+                        {{ buyurtma.avtomobil.marka }} {{ buyurtma.avtomobil.model }}
+                        <span class="inline-badge" style="background:#ffedd5; color:#9a3412; margin-left:8px;">
+                            {{ buyurtma.get_tolov_turi_display }}
+                        </span>
+                    </h3>
+                    <p>
+                        🧾 {{ buyurtma.buyurtma_raqami }} ·
+                        👤 Xaridor: {{ buyurtma.xaridor_ismi }} ({{ buyurtma.xaridor_telefon }}) ·
+                        🕒 {{ buyurtma.created_at|date:"d.m.Y H:i" }}
+                    </p>
+                    <strong style="color:#ff7139; font-size:18px;">{{ buyurtma.formatted_summa }}</strong>
+                </div>
+
+                <div class="my-car-actions">
+                    <form method="POST" action="{% url 'buyurtma_tasdiqlash' buyurtma.buyurtma_raqami %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-primary" style="background:#16a34a;">✓ To‘lovni tasdiqlash</button>
+                    </form>
+                    <form method="POST" action="{% url 'buyurtma_bekor_qilish' buyurtma.buyurtma_raqami %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-danger">✕ Bekor qilish</button>
+                    </form>
+                    <a href="{% url 'buyurtma_chek' buyurtma.buyurtma_raqami %}" class="btn-secondary" style="padding:9px 13px; font-size:13px;">Chek</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- MENING E'LONLARIM -->
+    <section class="dash-panel">
+        <div class="dash-panel-head">
+            <h2>Mening avtomobil e'lonlarim ({{ statistika.jami }})</h2>
+            <a href="{% url 'avtomobil_qoshish' %}" class="btn-primary">+ Yangi e'lon qo‘shish</a>
+        </div>
+
+        {% if mening_avtomobillarim %}
+            <div class="my-cars-list">
+                {% for avtomobil in mening_avtomobillarim %}
+                <div class="my-car-row">
+                    <div class="my-car-thumb">
+                        {% if avtomobil.rasm %}
+                            <img src="{{ avtomobil.rasm.url }}" alt="{{ avtomobil.marka }} {{ avtomobil.model }}">
+                        {% else %}
+                            <span style="font-size:38px;">🚘</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="my-car-meta">
+                        <h3>
+                            {{ avtomobil.marka }} {{ avtomobil.model }}
+                            <span class="inline-badge badge-{{ avtomobil.holat }}" style="margin-left:8px;">
+                                {{ avtomobil.get_holat_display }}
+                            </span>
+                        </h3>
+                        <p>
+                            📅 {{ avtomobil.yil }}-yil ·
+                            🏷️ {{ avtomobil.kategoriya|default:"Kategoriya yo'q" }} ·
+                            📍 {{ avtomobil.shahar|default:"Toshkent" }} ·
+                            👁 {{ avtomobil.views_count }} ko‘rish
+                        </p>
+                        <strong style="color:#ff7139; font-size:18px;">{{ avtomobil.formatted_narx }}</strong>
+                    </div>
+
+                    <div class="my-car-actions">
+                        <form method="POST" action="{% url 'avtomobil_holat' avtomobil.id %}" style="display:flex; gap:6px; align-items:center;">
+                            {% csrf_token %}
+                            <select name="holat" onchange="this.form.submit()" style="padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px;">
+                                <option value="faol" {% if avtomobil.holat == 'faol' %}selected{% endif %}>Sotuvda</option>
+                                <option value="sotildi" {% if avtomobil.holat == 'sotildi' %}selected{% endif %}>Sotildi</option>
+                                <option value="nofaol" {% if avtomobil.holat == 'nofaol' %}selected{% endif %}>Nofaol</option>
+                            </select>
+                        </form>
+                        <a href="{% url 'avtomobil_detail' avtomobil.id %}" class="btn-dark" style="padding:9px 13px; font-size:13px;">Ko‘rish</a>
+                        {% if avtomobil.buyurtma %}
+                            <a href="{% url 'buyurtma_chek' avtomobil.buyurtma.buyurtma_raqami %}" class="btn-primary" style="padding:9px 13px; font-size:13px;">Buyurtma cheki</a>
+                        {% else %}
+                            <a href="{% url 'avtomobil_tahrirlash' avtomobil.id %}" class="btn-secondary" style="padding:9px 13px; font-size:13px;">Tahrirlash</a>
+                            <a href="{% url 'avtomobil_ochirish' avtomobil.id %}" class="btn-danger">O‘chirish</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty">
+                Siz hali avtomobil e'loni joylamagansiz.
+                <div style="margin-top:14px;">
+                    <a href="{% url 'avtomobil_qoshish' %}" class="btn-primary">+ Birinchi e'lonni joylash</a>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- MENING XARIDLARIM -->
+    <section class="dash-panel">
+        <div class="dash-panel-head">
+            <h2>Mening xaridlarim ({{ statistika.xaridlar }})</h2>
+        </div>
+
+        {% if mening_xaridlarim %}
+            <div class="my-cars-list">
+                {% for buyurtma in mening_xaridlarim %}
+                <div class="my-car-row">
+                    <div class="my-car-thumb">
+                        {% if buyurtma.avtomobil.rasm %}
+                            <img src="{{ buyurtma.avtomobil.rasm.url }}" alt="{{ buyurtma.avtomobil }}">
+                        {% else %}
+                            <span style="font-size:38px;">🚘</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="my-car-meta">
+                        <h3>
+                            {{ buyurtma.avtomobil.marka }} {{ buyurtma.avtomobil.model }}
+                            <span class="inline-badge badge-faol" style="margin-left:8px;">
+                                {{ buyurtma.get_tolov_holati_display }}
+                            </span>
+                        </h3>
+                        <p>
+                            🧾 {{ buyurtma.buyurtma_raqami }} ·
+                            💳 {{ buyurtma.get_tolov_turi_display }}
+                            {% if buyurtma.karta_oxirgi_4 %}(•••• {{ buyurtma.karta_oxirgi_4 }}){% endif %} ·
+                            🕒 {{ buyurtma.created_at|date:"d.m.Y H:i" }}
+                        </p>
+                        <strong style="color:#ff7139; font-size:18px;">{{ buyurtma.formatted_summa }}</strong>
+
+                        {% if buyurtma.tolov_turi == 'nasiya' and buyurtma.oylik_tolov %}
+                            <div style="margin-top:10px; padding:12px 14px; border-radius:10px; font-size:13px; line-height:1.6; {% if buyurtma.tolov_holati == 'tolangan' %}background:#f0fdf4; border:1px solid #bbf7d0; color:#166534;{% else %}background:#fffbeb; border:1px solid #fde68a; color:#92400e;{% endif %}">
+                                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+                                    <div>
+                                        <strong>Boshlang‘ich to‘lov:</strong> {{ buyurtma.formatted_boshlangich_tolov }} ·
+                                        <strong>Qolgan qarz:</strong> {{ buyurtma.formatted_qoldiq_summa }}
+                                    </div>
+                                    <strong>{{ buyurtma.tolangan_oylar }} / {{ buyurtma.muddat_oy }} oy ({{ buyurtma.tolov_foizi }}%)</strong>
+                                </div>
+
+                                <div style="height:8px; background:rgba(0,0,0,0.08); border-radius:999px; overflow:hidden; margin:8px 0;">
+                                    <div style="width:{{ buyurtma.tolov_foizi }}%; height:100%; background:#16a34a; border-radius:999px; transition:width 0.3s;"></div>
+                                </div>
+
+                                {% if buyurtma.barchasi_tolangan %}
+                                    <div style="font-weight:700;">
+                                        🎉 Tabriklaymiz! Barcha {{ buyurtma.muddat_oy }} oy to‘liq to‘landi!
+                                    </div>
+                                {% else %}
+                                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+                                        <div>
+                                            <span>{{ buyurtma.keyingi_tolov_holati.emoji }} <strong>{{ buyurtma.keyingi_tolov_holati.matn }}:</strong></span>
+                                            <strong>{{ buyurtma.keyingi_oy_raqami }}-oy — {{ buyurtma.formatted_oylik_tolov }}</strong> ·
+                                            <strong>{{ buyurtma.keyingi_tolov_sanasi|date:"d.m.Y" }}</strong> gacha
+                                        </div>
+
+                                        {% if buyurtma.tolov_holati == 'tolangan' %}
+                                            <form method="POST" action="{% url 'buyurtma_oy_tolash' buyurtma.buyurtma_raqami %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn-primary" style="background:#16a34a; padding:7px 14px; font-size:12px;">
+                                                    ✅ {{ buyurtma.keyingi_oy_raqami }}-oyni to‘landi deb belgilash
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+
+                                <details style="margin-top:10px; background:rgba(255,255,255,0.75); border-radius:8px; padding:8px 10px;">
+                                    <summary style="cursor:pointer; font-weight:700; font-size:12px;">
+                                        📅 {{ buyurtma.muddat_oy }} oylik to‘lov jadvalini ko‘rish
+                                    </summary>
+                                    <div style="max-height:220px; overflow-y:auto; margin-top:8px;">
+                                        <table style="width:100%; border-collapse:collapse; font-size:12px; color:#0f172a;">
+                                            <thead>
+                                                <tr style="border-bottom:1px solid #cbd5e1; color:#475569; text-align:left;">
+                                                    <th style="padding:5px 4px;">Oy</th>
+                                                    <th style="padding:5px 4px;">Sana</th>
+                                                    <th style="padding:5px 4px;">Summa</th>
+                                                    <th style="padding:5px 4px;">Holat</th>
+                                                    <th style="padding:5px 4px; text-align:right;">Amal</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for qator in buyurtma.tolov_jadvali %}
+                                                <tr style="border-bottom:1px solid #e2e8f0; {% if qator.kodi == 'tolangan' %}background:#f0fdf4;{% elif qator.navbatdagi_mi %}background:#fff7ed;{% endif %}">
+                                                    <td style="padding:6px 4px; font-weight:700;">{{ qator.oy }}-oy</td>
+                                                    <td style="padding:6px 4px;">{{ qator.sana|date:"d.m.Y" }}</td>
+                                                    <td style="padding:6px 4px; font-weight:700;">{{ qator.summa }}</td>
+                                                    <td style="padding:6px 4px;">{{ qator.emoji }} {{ qator.holat_matn }}</td>
+                                                    <td style="padding:6px 4px; text-align:right;">
+                                                        {% if qator.navbatdagi_mi and buyurtma.tolov_holati == 'tolangan' %}
+                                                            <form method="POST" action="{% url 'buyurtma_oy_tolash' buyurtma.buyurtma_raqami %}" style="display:inline;">
+                                                                {% csrf_token %}
+                                                                <button type="submit" class="btn-primary" style="background:#16a34a; padding:4px 9px; font-size:11px;">
+                                                                    ✅ To‘landi
+                                                                </button>
+                                                            </form>
+                                                        {% elif qator.kodi == 'tolangan' %}
+                                                            <span style="color:#15803d; font-weight:700;">✓</span>
+                                                        {% else %}
+                                                            —
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </details>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="my-car-actions">
+                        <a href="{% url 'buyurtma_chek' buyurtma.buyurtma_raqami %}" class="btn-primary" style="padding:9px 14px; font-size:13px;">Chekni ko‘rish</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty">
+                Hozircha sotib olingan avtomobillar yo'q.
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- SEVIMLILAR -->
+    <section class="dash-panel">
+        <div class="dash-panel-head">
+            <h2>Sevimli avtomobillar ({{ statistika.sevimlilar }})</h2>
+        </div>
+
+        {% if sevimli_avtomobillar %}
+            <div class="cars">
+                {% for avtomobil in sevimli_avtomobillar %}
+                <div class="car-card">
+                    <div class="car-image">
+                        <form method="POST" action="{% url 'sevimli_almashtir' avtomobil.id %}" class="fav-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'dashboard' %}">
+                            <button type="submit" class="fav-btn" title="Sevimlilardan olib tashlash">❤️</button>
+                        </form>
+                        {% if avtomobil.rasm %}
+                            <img src="{{ avtomobil.rasm.url }}" alt="{{ avtomobil.marka }} {{ avtomobil.model }}">
+                        {% else %}
+                            <div class="no-image">🚘</div>
+                        {% endif %}
+                    </div>
+                    <div class="car-info">
+                        <h3>{{ avtomobil.marka }} {{ avtomobil.model }}</h3>
+                        <div class="car-meta">
+                            <span>📅 {{ avtomobil.yil }}-yil</span>
+                            <span>📍 {{ avtomobil.shahar|default:"Toshkent" }}</span>
+                        </div>
+                        <p class="price">{{ avtomobil.formatted_narx }}</p>
+                        <a href="{% url 'avtomobil_detail' avtomobil.id %}" class="detail-btn">Batafsil →</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty">
+                Hozircha sevimli avtomobillar yo'q. Katalogda yoqqan mashinangizdagi 🤍 tugmasini bosing.
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- PROFIL SOZLAMALARI -->
+    <section class="dash-panel">
+        <div class="dash-panel-head">
+            <h2>Profil sozlamalari</h2>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-grid">
+                {% for field in profil_form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <ul class="field-errors">
+                            {% for err in field.errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div style="margin-top:18px;">
+                <button type="submit" class="btn-primary">Profilni saqlash</button>
+            </div>
+        </form>
+    </section>
+
+</div>
+{% endblock %}

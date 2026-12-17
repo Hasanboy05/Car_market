@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AVTOBOZOR{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261217_1">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+<header class="site-header">
+    <div class="navbar">
+        <a href="{% url 'home' %}" class="logo">
+            AVTO<span>BOZOR</span>
+        </a>
+
+        <nav class="menu">
+            <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'avtomobillar_royxati' %}active{% endif %}">Bosh sahifa</a>
+
+            <details class="menu-dropdown">
+                <summary>Kategoriyalar ▾</summary>
+                <div class="dropdown">
+                    <a href="{% url 'avtomobillar_royxati' %}#avtomobillar">Barchasi</a>
+                    {% for kat in nav_kategoriyalar %}
+                        <a href="{% url 'avtomobillar_royxati' %}?kategoriya={{ kat.id }}#avtomobillar">{{ kat.nomi }}</a>
+                    {% endfor %}
+                </div>
+            </details>
+
+            <a href="{% url 'avtomobil_qoshish' %}" class="{% if request.resolver_match.url_name == 'avtomobil_qoshish' %}active{% endif %}">+ E'lon berish</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="{% if 'dashboard' in request.path or 'profil' in request.path %}active{% endif %}">Kabinetim</a>
+                {% if user.is_staff %}
+                    <a href="{% url 'admin:index' %}">Admin panel</a>
+                {% endif %}
+            {% endif %}
+
+            <a href="{% url 'home' %}#haqimizda">Biz haqimizda</a>
+            <a href="{% url 'home' %}#aloqa">Aloqa</a>
+        </nav>
+
+        <div class="auth-buttons">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="customer-name" title="Shaxsiy kabinet">
+                    <span class="avatar-dot">
+                        {{ user.first_name|default:user.username|slice:":1"|upper }}
+                    </span>
+                    <span>
+                        {% if user.first_name or user.last_name %}
+                            {{ user.first_name }} {{ user.last_name }}
+                        {% else %}
+                            {{ user.username }}
+                        {% endif %}
+                    </span>
+                </a>
+
+                <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Chiqish</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="auth-btn login-btn">Kirish</a>
+                <a href="{% url 'royxatdan_otish' %}" class="auth-btn register-btn">
+                    Ro‘yxatdan o‘tish
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+{% if messages %}
+    <div class="messages-wrap">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    © 2026 AVTOBOZOR — Barcha huquqlar himoyalangan.
+</footer>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

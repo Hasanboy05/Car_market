@@ -1,0 +1,406 @@
+{% extends 'base.html' %}
+
+{% block title %}Sotib olish: {{ avtomobil.marka }} {{ avtomobil.model }} | AVTOBOZOR{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-wrap {
+        width: 88%;
+        max-width: 1120px;
+        margin: 34px auto 0;
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .checkout-card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 28px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    .demo-banner {
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .pay-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .pay-option {
+        position: relative;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px;
+        cursor: pointer;
+        transition: 0.2s;
+        background: #f8fafc;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .pay-option:hover {
+        border-color: #ff7139;
+    }
+
+    .pay-option.selected {
+        border-color: #ff7139;
+        background: #fff5f0;
+    }
+
+    .pay-option input[type="radio"] {
+        margin-top: 3px;
+        accent-color: #ff7139;
+        width: auto;
+    }
+
+    .pay-option strong {
+        display: block;
+        font-size: 14px;
+        color: #0f172a;
+        margin-bottom: 3px;
+    }
+
+    .pay-option small {
+        display: block;
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .pay-subpanel {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+
+    .calc-preview {
+        margin-top: 12px;
+        padding: 12px 14px;
+        background: #ffffff;
+        border-radius: 10px;
+        border: 1px dashed #cbd5e1;
+        font-size: 13px;
+        color: #1e293b;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .summary-thumb {
+        height: 200px;
+        background: #ffffff;
+        border: 1px solid #edf0f4;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        margin-bottom: 16px;
+    }
+
+    .summary-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+    }
+
+    .summary-row span {
+        color: #64748b;
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 16px;
+        margin-top: 8px;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .summary-total strong {
+        color: #ff7139;
+        font-size: 24px;
+    }
+
+    @media (max-width: 900px) {
+        .checkout-wrap {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .pay-options {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-wrap">
+
+    <div class="checkout-card">
+        <h1 style="font-size:24px; font-weight:800; margin-bottom:8px;">Avtomobilni sotib olish</h1>
+        <p class="form-subtitle" style="margin-bottom:16px;">
+            Buyurtma tasdiqlangach avtomobil darhol e'lonlar ro'yxatidan olinadi va sizga chek beriladi.
+        </p>
+
+        <div class="demo-banner">
+            ⚠️ DEMO TO‘LOV REJIMI: Haqiqiy pul yechilmaydi. Karta maydonlari faqat namoyish va test uchun mo‘ljallangan.
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" style="margin-bottom:16px;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <form method="POST" id="checkoutForm">
+            {% csrf_token %}
+
+            <label style="display:block; font-size:13px; font-weight:700; color:#334155; margin-bottom:10px;">
+                To‘lov usulini tanlang
+            </label>
+
+            <div class="pay-options">
+                {% for radio in form.tolov_turi %}
+                    <label class="pay-option" data-val="{{ radio.data.value }}">
+                        {{ radio.tag }}
+                        <div>
+                            <strong>{{ radio.choice_label }}</strong>
+                            <small>
+                                {% if radio.data.value == 'visa' %}Xalqaro karta orqali darhol tasdiqlash
+                                {% elif radio.data.value == 'karta' %}Milliy karta orqali demo to‘lov
+                                {% elif radio.data.value == 'naqd' %}Sotuvchi bilan uchrashganda to‘lash
+                                {% else %}Boshlang‘ich to‘lov va oylik reja{% endif %}
+                            </small>
+                        </div>
+                    </label>
+                {% endfor %}
+            </div>
+            {% if form.tolov_turi.errors %}
+                <ul class="field-errors" style="margin-bottom:14px;">{% for e in form.tolov_turi.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+
+            <!-- KARTA PANELI (VISA / UZCARD) -->
+            <div class="pay-subpanel" id="panelKarta">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                    <strong style="font-size:14px;">Karta ma'lumotlari (Demo)</strong>
+                    <button type="button" id="fillDemoCardBtn" class="btn-secondary" style="padding:6px 12px; font-size:12px;">
+                        Demo karta to‘ldirish
+                    </button>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label for="{{ form.karta_raqami.id_for_label }}">{{ form.karta_raqami.label }}</label>
+                        {{ form.karta_raqami }}
+                        {% if form.karta_raqami.errors %}
+                            <ul class="field-errors">{% for e in form.karta_raqami.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.karta_muddat.id_for_label }}">{{ form.karta_muddat.label }}</label>
+                        {{ form.karta_muddat }}
+                        {% if form.karta_muddat.errors %}
+                            <ul class="field-errors">{% for e in form.karta_muddat.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group" id="cvvGroup">
+                        <label for="{{ form.karta_cvv.id_for_label }}">{{ form.karta_cvv.label }}</label>
+                        {{ form.karta_cvv }}
+                        {% if form.karta_cvv.errors %}
+                            <ul class="field-errors">{% for e in form.karta_cvv.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- NAQD PUL PANELI -->
+            <div class="pay-subpanel" id="panelNaqd" style="display:none;">
+                <strong style="font-size:14px; display:block; margin-bottom:6px;">💵 Naqd pul orqali sotib olish</strong>
+                <p style="font-size:13px; color:#475569; line-height:1.6;">
+                    Buyurtmani tasdiqlasangiz, avtomobil sizning nomingizga band qilinadi va katalogdan olib tashlanadi.
+                    Chek sahifasida sotuvchi bilan bog‘lanish ma'lumotlari beriladi.
+                </p>
+            </div>
+
+            <!-- AVTOKREDIT / NASIYA PANELI -->
+            <div class="pay-subpanel" id="panelNasiya" style="display:none;">
+                <strong style="font-size:14px; display:block; margin-bottom:12px;">🏦 Avtokredit / Bo‘lib to‘lash kalkulyatori (Demo)</strong>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.boshlangich_foiz.id_for_label }}">{{ form.boshlangich_foiz.label }}</label>
+                        {{ form.boshlangich_foiz }}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.muddat_oy.id_for_label }}">{{ form.muddat_oy.label }}</label>
+                        {{ form.muddat_oy }}
+                    </div>
+                </div>
+                <div class="calc-preview">
+                    <span>Boshlang‘ich to‘lov: <strong id="calcDown">-</strong></span>
+                    <span>Taxminiy oylik to‘lov: <strong id="calcMonthly">-</strong></span>
+                </div>
+            </div>
+
+            <!-- XARIDOR MA'LUMOTLARI -->
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.xaridor_ismi.id_for_label }}">{{ form.xaridor_ismi.label }}</label>
+                    {{ form.xaridor_ismi }}
+                    {% if form.xaridor_ismi.errors %}
+                        <ul class="field-errors">{% for e in form.xaridor_ismi.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.xaridor_telefon.id_for_label }}">{{ form.xaridor_telefon.label }}</label>
+                    {{ form.xaridor_telefon }}
+                    {% if form.xaridor_telefon.errors %}
+                        <ul class="field-errors">{% for e in form.xaridor_telefon.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-group full">
+                    <label for="{{ form.izoh.id_for_label }}">{{ form.izoh.label }}</label>
+                    {{ form.izoh }}
+                </div>
+            </div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:22px;">
+                <button type="submit" class="btn-primary" style="padding:14px 24px; font-size:15px;">
+                    ✓ Sotib olishni tasdiqlash
+                </button>
+                <a href="{% url 'avtomobil_detail' avtomobil.id %}" class="btn-secondary">Orqaga qaytish</a>
+            </div>
+        </form>
+    </div>
+
+    <aside class="checkout-card">
+        <div class="summary-thumb">
+            {% if avtomobil.rasm %}
+                <img src="{{ avtomobil.rasm.url }}" alt="{{ avtomobil.marka }} {{ avtomobil.model }}">
+            {% else %}
+                <span style="font-size:64px;">🚘</span>
+            {% endif %}
+        </div>
+
+        <h2 style="font-size:20px; font-weight:800; margin-bottom:12px;">
+            {{ avtomobil.marka }} {{ avtomobil.model }}
+        </h2>
+
+        <div class="summary-row"><span>Yili</span><strong>{{ avtomobil.yil }}-yil</strong></div>
+        <div class="summary-row"><span>Kategoriya</span><strong>{{ avtomobil.kategoriya|default:"Umumiy" }}</strong></div>
+        <div class="summary-row"><span>Shahar</span><strong>{{ avtomobil.shahar|default:"Toshkent" }}</strong></div>
+        <div class="summary-row">
+            <span>Sotuvchi</span>
+            <strong>
+                {% if avtomobil.egasi %}{{ avtomobil.egasi.get_full_name|default:avtomobil.egasi.username }}{% else %}AVTOBOZOR{% endif %}
+            </strong>
+        </div>
+
+        <div class="summary-total">
+            <span>Jami narxi</span>
+            <strong>{{ avtomobil.formatted_narx }}</strong>
+        </div>
+    </aside>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const carPrice = parseFloat("{{ avtomobil.narx }}");
+    const currency = "{{ avtomobil.valyuta }}";
+    const radios = document.querySelectorAll('input[name="tolov_turi"]');
+    const options = document.querySelectorAll('.pay-option');
+    const panelKarta = document.getElementById('panelKarta');
+    const panelNaqd = document.getElementById('panelNaqd');
+    const panelNasiya = document.getElementById('panelNasiya');
+    const cvvGroup = document.getElementById('cvvGroup');
+    const fillBtn = document.getElementById('fillDemoCardBtn');
+    const foizEl = document.getElementById('id_boshlangich_foiz');
+    const oyEl = document.getElementById('id_muddat_oy');
+
+    function formatMoney(num) {
+        const rounded = Math.round(num);
+        const formatted = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        return currency === 'USD' ? '$ ' + formatted : formatted + " so'm";
+    }
+
+    function updateCalc() {
+        const foiz = parseFloat(foizEl.value || '30');
+        const oy = parseInt(oyEl.value || '24', 10);
+        const down = carPrice * foiz / 100;
+        const monthly = (carPrice - down) / oy;
+        document.getElementById('calcDown').textContent = formatMoney(down);
+        document.getElementById('calcMonthly').textContent = formatMoney(monthly) + ' / oy';
+    }
+
+    function updateMethod() {
+        const selected = document.querySelector('input[name="tolov_turi"]:checked');
+        const val = selected ? selected.value : 'visa';
+
+        options.forEach(function(opt) {
+            opt.classList.toggle('selected', opt.dataset.val === val);
+        });
+
+        panelKarta.style.display = (val === 'visa' || val === 'karta') ? 'block' : 'none';
+        panelNaqd.style.display = (val === 'naqd') ? 'block' : 'none';
+        panelNasiya.style.display = (val === 'nasiya') ? 'block' : 'none';
+        if (cvvGroup) {
+            cvvGroup.style.display = (val === 'visa') ? 'flex' : 'none';
+        }
+    }
+
+    fillBtn.addEventListener('click', function() {
+        const selected = document.querySelector('input[name="tolov_turi"]:checked');
+        const val = selected ? selected.value : 'visa';
+        document.getElementById('id_karta_raqami').value = (val === 'karta')
+            ? '8600 1234 5678 9010'
+            : '4242 4242 4242 4242';
+        document.getElementById('id_karta_muddat').value = '12/28';
+        document.getElementById('id_karta_cvv').value = '123';
+    });
+
+    radios.forEach(function(r) {
+        r.addEventListener('change', updateMethod);
+    });
+    if (foizEl) foizEl.addEventListener('change', updateCalc);
+    if (oyEl) oyEl.addEventListener('change', updateCalc);
+
+    updateMethod();
+    updateCalc();
+})();
+</script>
+{% endblock %}

@@ -1,442 +1,26 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AVTOBOZOR | Avtomobillar</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #c9ced9;
-            color: #172033;
-        }
-
-        header {
-            background: #101b2d;
-            padding: 22px 8%;
-            position: relative;
-            z-index: 10;
-        }
-
-        .navbar {
-            max-width: 1300px;
-            margin: auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .logo { font-size: 27px; font-weight: 800; color: white; letter-spacing: -1px; }
-        .logo span { color: #ff7139; }
-
-        .auth-buttons { display: flex; align-items: center; gap: 12px; }
-
-        .auth-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            text-decoration: none;
-            padding: 12px 18px;
-            border-radius: 9px;
-            font-size: 14px;
-            font-weight: 700;
-            transition: 0.3s ease;
-            cursor: pointer;
-        }
-
-        .login-btn { color: white; border: 1px solid #64748b; background: transparent; }
-        .login-btn:hover { background: #26364d; }
-
-        .register-btn { background: #ff7139; color: white; border: 1px solid #ff7139; }
-        .register-btn:hover {
-            background: #e95d28;
-            border-color: #e95d28;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(255, 113, 57, 0.25);
-        }
-
-        .customer-name {
-            color: white;
-            font-size: 14px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .logout-form { margin: 0; }
-
-        .logout-btn {
-            background: transparent;
-            color: white;
-            border: 1px solid #64748b;
-            padding: 12px 18px;
-            border-radius: 9px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .logout-btn:hover { background: #ff7139; border-color: #ff7139; }
-
-        /* MENYU */
-
-        .menu {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .menu a, .menu summary {
-            color: white;
-            text-decoration: none;
-            cursor: pointer;
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .menu a:hover, .menu summary:hover, .menu .active { background: #ff7139; }
-        .menu details { position: relative; }
-        .menu summary { list-style: none; }
-
-        .dropdown {
-            position: absolute;
-            top: 45px;
-            left: 0;
-            min-width: 170px;
-            display: flex;
-            flex-direction: column;
-            background: #101b2d;
-            padding: 8px;
-            border-radius: 8px;
-        }
-
-        /* BIZ HAQIMIZDA */
-
-        .info-section {
-            width: 84%;
-            max-width: 1300px;
-            margin: 55px auto 0;
-            background: white;
-            padding: 35px;
-            border-radius: 14px;
-            text-align: center;
-        }
-
-        .info-section h2 { margin-bottom: 14px; }
-        .info-section p { color: #778294; line-height: 1.8; }
-
-        /* ALOQA */
-
-        .contact {
-            width: 84%;
-            max-width: 1300px;
-            margin: 55px auto 0;
-            padding: 45px 30px;
-            background: #101b2d;
-            color: white;
-            border-radius: 18px;
-            text-align: center;
-        }
-
-        .contact h2 { font-size: 30px; margin-bottom: 10px; }
-        .contact > p { color: #c3ccda; margin-bottom: 30px; }
-
-        .contact-grid {
-            display: grid;
-            gap: 16px;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-        }
-
-        .contact-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            padding: 24px 12px;
-            border: 1px solid #2b3a55;
-            border-radius: 14px;
-            color: white;
-            text-decoration: none;
-            font-size: 14px;
-            overflow-wrap: anywhere;
-            transition: 0.3s;
-        }
-
-        a.contact-card:hover { border-color: #ff7139; transform: translateY(-5px); }
-
-        .contact-card svg {
-            width: 30px;
-            height: 30px;
-            fill: none;
-            stroke: #ff7139;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .contact-card small { color: #8f9bb0; }
-
-        /* PORSCHE BANNER */
-
-        .hero {
-            position: relative;
-            min-height: 550px;
-            display: flex;
-            align-items: center;
-            padding: 80px 8%;
-            overflow: hidden;
-            color: white;
-            background:
-                linear-gradient(
-                    90deg,
-                    rgba(10, 20, 36, 0.97) 0%,
-                    rgba(10, 20, 36, 0.82) 40%,
-                    rgba(10, 20, 36, 0.18) 100%
-                ),
-                url("{% static 'images/porsche-banner.jpg' %}");
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-        }
-
-        .hero-content {
-            max-width: 1300px;
-            width: 100%;
-            margin: auto;
-            position: relative;
-            z-index: 2;
-        }
-
-        .hero-label {
-            display: inline-block;
-            color: #ff895e;
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 3px;
-            margin-bottom: 22px;
-        }
-
-        .hero h1 {
-            font-size: clamp(36px, 5vw, 62px);
-            line-height: 1.15;
-            max-width: 650px;
-            font-weight: 800;
-            margin-bottom: 22px;
-        }
-
-        .hero h1 span { color: #ff7139; }
-        .hero p { color: #d0d7e2; font-size: 16px; line-height: 1.8; max-width: 500px; }
-
-        .hero-button {
-            display: inline-block;
-            margin-top: 30px;
-            padding: 15px 25px;
-            background: #ff7139;
-            color: white;
-            text-decoration: none;
-            border-radius: 9px;
-            font-size: 14px;
-            font-weight: 700;
-            transition: 0.3s;
-        }
-
-        .hero-button:hover {
-            background: #e95d28;
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(255, 113, 57, 0.3);
-        }
-
-        /* AVTOMOBILLAR */
-
-        .container {
-            width: 84%;
-            max-width: 1300px;
-            margin: 55px auto 0;
-            position: relative;
-            z-index: 2;
-        }
-
-        .section-heading { margin-bottom: 30px; }
-        .section-heading h2 { font-size: 27px; font-weight: 800; color: #172033; }
-        .section-heading p { color: #8993a3; font-size: 13px; margin-top: 8px; }
-
-        .cars {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 25px;
-        }
-
-        .car-card {
-            background: white;
-            border-radius: 14px;
-            overflow: hidden;
-            border: 1px solid #edf0f4;
-            transition: 0.3s ease;
-        }
-
-        .car-card:hover {
-            transform: translateY(-7px);
-            box-shadow: 0 18px 40px rgba(20, 35, 60, 0.10);
-        }
-
-        .car-image { height: 220px; background: #e9edf3; overflow: hidden; position: relative; }
-
-        .car-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: 0.5s;
-        }
-
-        .car-card:hover .car-image img { transform: scale(1.05); }
-
-        .no-image {
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 75px;
-        }
-
-        .car-info { padding: 23px; }
-        .car-info h3 { font-size: 20px; font-weight: 700; margin-bottom: 20px; color: #172033; }
-        .car-info p { color: #778294; font-size: 13px; margin-bottom: 13px; line-height: 1.5; }
-
-        .price {
-            color: #ff7139 !important;
-            font-size: 22px !important;
-            font-weight: 800;
-            margin-top: 20px;
-            padding-top: 17px;
-            border-top: 1px solid #edf0f4;
-        }
-
-        .detail-btn {
-            display: block;
-            text-align: center;
-            background: #101b2d;
-            color: white;
-            text-decoration: none;
-            padding: 14px;
-            border-radius: 8px;
-            margin-top: 18px;
-            font-size: 14px;
-            font-weight: 600;
-            transition: 0.3s;
-        }
-
-        .detail-btn:hover { background: #ff7139; }
-
-        .empty {
-            background: white;
-            padding: 40px;
-            border-radius: 12px;
-            color: #778294;
-            text-align: center;
-            grid-column: 1 / -1;
-        }
-
-        footer {
-            background: #101b2d;
-            color: #aab4c4;
-            text-align: center;
-            padding: 35px 15px;
-            margin-top: 90px;
-            font-size: 13px;
-        }
-
-        @media (max-width: 1000px) {
-            .cars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .navbar { flex-wrap: wrap; gap: 12px; }
-            .menu { order: 3; width: 100%; }
-        }
-
-        @media (max-width: 650px) {
-            header { padding: 18px 5%; }
-            .navbar { gap: 12px; flex-wrap: wrap; }
-            .logo { font-size: 22px; }
-            .auth-buttons { gap: 7px; flex-wrap: wrap; }
-            .auth-btn, .logout-btn { padding: 10px 12px; font-size: 12px; }
-            .customer-name { font-size: 12px; }
-            .hero { min-height: 480px; padding: 65px 6%; background-position: 60% center; }
-            .hero h1 { font-size: 37px; }
-            .hero p { font-size: 14px; }
-            .container { width: 90%; margin-top: 40px; }
-            .cars { grid-template-columns: 1fr; }
-            .section-heading h2 { font-size: 22px; }
-            .car-image { height: 210px; }
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <div class="navbar">
-
-        <div class="logo">
-            AVTO<span>BOZOR</span>
-        </div>
-
-        <nav class="menu">
-            <a href="/avtomobillar/" class="active">Bosh sahifa</a>
-            <a href="#avtomobillar">Avtomobillar</a>
-
-            <details>
-                <summary>Kategoriyalar ▾</summary>
-                <div class="dropdown">
-                    <a href="#avtomobillar">Sedan</a>
-                    <a href="#avtomobillar">Krossover</a>
-                    <a href="#avtomobillar">Elektromobil</a>
-                </div>
-            </details>
-
-            <a href="#haqimizda">Biz haqimizda</a>
-            <a href="#aloqa">Aloqa</a>
-        </nav>
-
-        <div class="auth-buttons">
-            {% if user.is_authenticated %}
-                <div class="customer-name">
-                    👤
-                    {% if user.first_name or user.last_name %}
-                        {{ user.first_name }} {{ user.last_name }}
-                    {% else %}
-                        {{ user.username }}
-                    {% endif %}
-                </div>
-
-                <form method="POST" action="{% url 'logout' %}" class="logout-form">
-                    {% csrf_token %}
-                    <button type="submit" class="logout-btn">Chiqish</button>
-                </form>
-            {% else %}
-                <a href="{% url 'login' %}" class="auth-btn login-btn">Kirish</a>
-
-                <a href="{% url 'royxatdan_otish' %}" class="auth-btn register-btn">
-                    <span>👤</span>
-                    Ro‘yxatdan o‘tish
-                </a>
-            {% endif %}
-        </div>
-    </div>
-</header>
+{% block title %}AVTOBOZOR | Avtomobillar{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        background:
+            linear-gradient(
+                90deg,
+                rgba(10, 20, 36, 0.96) 0%,
+                rgba(10, 20, 36, 0.80) 42%,
+                rgba(10, 20, 36, 0.22) 100%
+            ),
+            url("{% static 'images/porsche-banner.jpg' %}");
+        background-size: cover;
+        background-position: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
 
 <section class="hero">
     <div class="hero-content">
@@ -454,22 +38,105 @@
             bir joyda.
         </p>
 
-        <a href="#avtomobillar" class="hero-button">Avtomobillarni ko‘rish →</a>
+        <div class="hero-actions">
+            <a href="#avtomobillar" class="hero-button">Avtomobillarni ko‘rish →</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'avtomobil_qoshish' %}" class="hero-button-secondary">+ E'lon berish</a>
+            {% else %}
+                <a href="{% url 'royxatdan_otish' %}" class="hero-button-secondary">Kabinet ochish</a>
+            {% endif %}
+        </div>
     </div>
+</section>
+
+<section class="about">
+    <img src="{% static 'images/jdu_logo.jpg' %}" alt="JDU logotipi" class="about-logo">
+    <img src="{% static 'images/men.jpg' %}" alt="Mening rasmim" class="about-photo">
+    <video controls width="480">
+        <source src="{% static 'videos/salon.mp4' %}" type="video/mp4">
+        Brauzeringiz videoni qo'llab-quvvatlamaydi.
+    </video>
 </section>
 
 <div class="container" id="avtomobillar">
 
     <div class="section-heading">
-        <h2>Bizning avtomobillar</h2>
-        <p>O‘zingizga mos avtomobilni tanlang</p>
+        <div>
+            <h2>Bizning avtomobillar</h2>
+            <p>Jami {{ avtomobillar|length }} ta e'lon topildi</p>
+        </div>
+        <a href="{% url 'avtomobil_qoshish' %}" class="btn-primary">+ Avtomobil e'lon qilish</a>
     </div>
+
+    <form method="GET" action="{% url 'avtomobillar_royxati' %}#avtomobillar" class="filter-bar">
+        <div class="filter-grid">
+            <div class="filter-field">
+                <label for="id_q">Qidiruv</label>
+                <input type="text" id="id_q" name="q" value="{{ filtr.q }}" placeholder="Marka, model, shahar...">
+            </div>
+
+            <div class="filter-field">
+                <label for="id_kat">Kategoriya</label>
+                <select id="id_kat" name="kategoriya">
+                    <option value="">Barcha kategoriyalar</option>
+                    {% for kat in kategoriyalar %}
+                        <option value="{{ kat.id }}" {% if filtr.kategoriya == kat.id|stringformat:"s" %}selected{% endif %}>
+                            {{ kat.nomi }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label for="id_shahar">Shahar</label>
+                <input type="text" id="id_shahar" name="shahar" value="{{ filtr.shahar }}" placeholder="Masalan: Toshkent" list="shahar-list">
+                <datalist id="shahar-list">
+                    {% for sh in shaharlar %}
+                        <option value="{{ sh }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="filter-field">
+                <label for="id_yil">Yildan</label>
+                <input type="number" id="id_yil" name="yil_dan" value="{{ filtr.yil_dan }}" placeholder="2018">
+            </div>
+
+            <div class="filter-field">
+                <label for="id_saralash">Saralash</label>
+                <select id="id_saralash" name="saralash">
+                    <option value="yangi" {% if filtr.saralash == 'yangi' %}selected{% endif %}>Yangi e'lonlar</option>
+                    <option value="arzon" {% if filtr.saralash == 'arzon' %}selected{% endif %}>Arzonroqdan</option>
+                    <option value="qimmat" {% if filtr.saralash == 'qimmat' %}selected{% endif %}>Qimmatroqdan</option>
+                    <option value="yil_yangi" {% if filtr.saralash == 'yil_yangi' %}selected{% endif %}>Yili yangilari</option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn-primary" style="flex:1;">Qidirish</button>
+                <a href="{% url 'avtomobillar_royxati' %}#avtomobillar" class="btn-secondary">Tozalash</a>
+            </div>
+        </div>
+    </form>
 
     <div class="cars">
         {% for avtomobil in avtomobillar %}
-
         <div class="car-card">
             <div class="car-image">
+                <span class="badge-status badge-{{ avtomobil.holat }}">
+                    {{ avtomobil.get_holat_display }}
+                </span>
+
+                {% if user.is_authenticated %}
+                    <form method="POST" action="{% url 'sevimli_almashtir' avtomobil.id %}" class="fav-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="fav-btn" title="Sevimlilarga saqlash">
+                            {% if avtomobil.id in sevimli_ids %}❤️{% else %}🤍{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+
                 {% if avtomobil.rasm %}
                     <img src="{{ avtomobil.rasm.url }}"
                          alt="{{ avtomobil.marka }} {{ avtomobil.model }}">
@@ -481,30 +148,31 @@
             <div class="car-info">
                 <h3>{{ avtomobil.marka }} {{ avtomobil.model }}</h3>
 
-                <p>📅 Ishlab chiqarilgan yili: {{ avtomobil.yil }}</p>
+                <div class="car-meta">
+                    <span>📅 {{ avtomobil.yil }}-yil</span>
+                    <span>🏷️ {{ avtomobil.kategoriya|default:"Umumiy" }}</span>
+                    <span>📍 {{ avtomobil.shahar|default:"Toshkent" }}</span>
+                    <span>👁 {{ avtomobil.views_count }} ko‘rish</span>
+                </div>
 
-                <p>🏷️ Kategoriya:
-                    {{ avtomobil.kategoriya|default:"Kategoriya tanlanmagan" }}
-                </p>
+                <p class="price">{{ avtomobil.formatted_narx }}</p>
 
-                <p class="price">
-                    {% if avtomobil.valyuta == 'USD' %}
-                        $ {{ avtomobil.narx }}
-                    {% else %}
-                        {{ avtomobil.narx }} so'm
+                <div style="display:flex; gap:8px; margin-top:14px;">
+                    <a href="{% url 'avtomobil_detail' avtomobil.id %}" class="detail-btn" style="flex:1; margin-top:0;">
+                        Batafsil →
+                    </a>
+                    {% if avtomobil.egasi != user %}
+                        <a href="{% url 'avtomobil_sotib_olish' avtomobil.id %}" class="btn-primary" style="flex:1;">
+                            Sotib olish
+                        </a>
                     {% endif %}
-                </p>
-
-                <a href="{% url 'avtomobil_detail' avtomobil.id %}" class="detail-btn">
-                    Batafsil ma'lumot →
-                </a>
+                </div>
             </div>
         </div>
-
         {% empty %}
-
-        <div class="empty">Hozircha avtomobillar mavjud emas.</div>
-
+        <div class="empty">
+            So'rovingiz bo'yicha avtomobillar topilmadi. Filtrlarni tozalab qayta urinib ko'ring.
+        </div>
         {% endfor %}
     </div>
 </div>
@@ -514,18 +182,15 @@
     <p>
         AVTOBOZOR — avtomobil sotish va xarid qilish uchun qulay platforma.
         Bu yerda avtomobillarni ko'rishingiz, ular haqida batafsil
-        ma'lumot olishingiz va o'z avtomobilingizni qo'shishingiz mumkin.
+        ma'lumot olishingiz va shaxsiy kabinetingiz orqali o'z avtomobilingizni e'lon qilishingiz mumkin.
     </p>
 
-    <h3 style="margin:25px 0 18px;">Bizning salonlar</h3>
+    <h3 style="margin:26px 0 10px;">Bizning salonlar</h3>
 
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px;">
-        <img src="{% static 'images/salon1.jpg' %}" alt="Birinchi salon"
-             style="width:100%; height:200px; object-fit:cover; border-radius:12px;">
-        <img src="{% static 'images/salon2.jpg' %}" alt="Ikkinchi salon"
-             style="width:100%; height:200px; object-fit:cover; border-radius:12px;">
-        <img src="{% static 'images/salon3.jpg' %}" alt="Uchinchi salon"
-             style="width:100%; height:200px; object-fit:cover; border-radius:12px;">
+    <div class="salon-grid">
+        <img src="{% static 'images/salon1.jpg' %}" alt="Birinchi salon">
+        <img src="{% static 'images/salon2.jpg' %}" alt="Ikkinchi salon">
+        <img src="{% static 'images/salon3.jpg' %}" alt="Uchinchi salon">
     </div>
 </section>
 
@@ -566,9 +231,4 @@
     </div>
 </section>
 
-<footer>
-    © 2026 AVTOBOZOR — Barcha huquqlar himoyalangan.
-</footer>
-
-</body>
-</html>
+{% endblock %}

@@ -298,11 +298,12 @@
 
     {{ form.as_p }}
 
-    <button type="submit">Ro‘yxatdan o‘tish</button>
+    <button type="submit" class="register-btn">Ro‘yxatdan o‘tish</button>
 </form>
 
         <div class="bottom-text">
-            AVTOBOZOR — Ishonchli avtomobil bozori
+            Allaqachon hisobingiz bormi?
+            <a href="{% url 'login' %}">Kirish</a>
         </div>
 
         <div class="footer">
@@ -313,4 +314,3 @@
 
 </body>
 </html>
-```

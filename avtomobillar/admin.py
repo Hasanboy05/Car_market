@@ -1,9 +1,15 @@
-
 from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import Avtomobil, Kategoriya, AvtomobilRasmi
+from .models import (
+    Avtomobil,
+    AvtomobilRasmi,
+    Buyurtma,
+    FoydalanuvchiProfili,
+    Kategoriya,
+    Sevimli,
+)
 
 
 class MultipleFileInput(forms.ClearableFileInput):
@@ -62,23 +68,31 @@ class AvtomobilAdmin(admin.ModelAdmin):
 
     list_display = (
         'marka',
+        'model',
         'kategoriya',
         'yil',
         'narx',
         'valyuta',
+        'holat',
+        'egasi',
+        'views_count',
     )
 
     list_filter = (
+        'holat',
         'marka',
         'kategoriya',
         'yil',
         'valyuta',
+        'shahar',
     )
 
     search_fields = (
         'marka',
+        'model',
         'kategoriya__nomi',
         'telefon',
+        'egasi__username',
     )
 
     inlines = [AvtomobilRasmiInline]
@@ -106,6 +120,47 @@ class AvtomobilRasmiAdmin(admin.ModelAdmin):
     list_filter = ('turi',)
     search_fields = (
         'avtomobil__marka',
+        'avtomobil__model',
         'avtomobil__kategoriya__nomi',
     )
 
+
+@admin.register(FoydalanuvchiProfili)
+class FoydalanuvchiProfiliAdmin(admin.ModelAdmin):
+    list_display = ('user', 'telefon', 'telegram', 'shahar')
+    search_fields = ('user__username', 'user__email', 'telefon')
+
+
+@admin.register(Sevimli)
+class SevimliAdmin(admin.ModelAdmin):
+    list_display = ('user', 'avtomobil', 'created_at')
+    search_fields = ('user__username', 'avtomobil__marka', 'avtomobil__model')
+
+
+@admin.register(Buyurtma)
+class BuyurtmaAdmin(admin.ModelAdmin):
+    list_display = (
+        'buyurtma_raqami',
+        'avtomobil',
+        'xaridor',
+        'tolov_turi',
+        'tolov_holati',
+        'tolangan_oylar',
+        'muddat_oy',
+        'summa',
+        'valyuta',
+        'created_at',
+    )
+    list_filter = ('tolov_turi', 'tolov_holati', 'valyuta')
+    search_fields = (
+        'buyurtma_raqami',
+        'avtomobil__marka',
+        'avtomobil__model',
+        'xaridor__username',
+        'xaridor_telefon',
+    )
+    actions = ['tolovni_tasdiqlash']
+
+    @admin.action(description="Tanlangan buyurtmalarni to'langan deb tasdiqlash")
+    def tolovni_tasdiqlash(self, request, queryset):
+        queryset.update(tolov_holati='tolangan')

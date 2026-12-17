@@ -1,24 +1,74 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-    <meta charset="UTF-8">
-    <title>Avtomobil qo‘shish</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <h1>Yangi avtomobil qo‘shish</h1>
+{% block title %}
+    {% if tahrirlash %}E'lonni tahrirlash{% else %}Avtomobil e'lon qilish{% endif %} | AVTOBOZOR
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h1>
+        {% if tahrirlash %}
+            E'lonni tahrirlash: {{ avtomobil.marka }} {{ avtomobil.model }}
+        {% else %}
+            Yangi avtomobil e'lon qilish
+        {% endif %}
+    </h1>
+    <p class="form-subtitle">
+        Avtomobil haqidagi ma'lumotlarni to'ldiring va rasmlarni yuklang.
+    </p>
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:18px;">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
 
     <form method="POST" enctype="multipart/form-data">
         {% csrf_token %}
 
-        {{ form.as_p }}
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="form-group {% if field.name == 'tavsif' or field.name == 'galereya' or field.name == 'rasm' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <span class="help-text">{{ field.help_text }}</span>
+                    {% endif %}
+                    {% if field.errors %}
+                        <ul class="field-errors">
+                            {% for err in field.errors %}
+                                <li>{{ err }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
 
-        <button type="submit">Saqlash</button>
+        {% if tahrirlash and avtomobil.rasmlar.all %}
+            <div style="margin-top:22px;">
+                <label style="font-size:13px; font-weight:700; color:#334155; display:block; margin-bottom:8px;">
+                    Mavjud galereya rasmlari (o'chirmoqchi bo'lganingizni belgilang):
+                </label>
+                <div class="existing-gallery">
+                    {% for rasm in avtomobil.rasmlar.all %}
+                        <label class="existing-gallery-item" style="cursor:pointer;">
+                            <img src="{{ rasm.rasm.url }}" alt="{{ rasm.get_turi_display }}">
+                            <div style="font-size:12px; color:#b91c1c; font-weight:600;">
+                                <input type="checkbox" name="ochirish_rasm" value="{{ rasm.id }}"> O‘chirish
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:26px;">
+            <button type="submit" class="btn-primary">
+                {% if tahrirlash %}O‘zgarishlarni saqlash{% else %}E'lonni joylash{% endif %}
+            </button>
+            <a href="{% url 'dashboard' %}" class="btn-secondary">Kabinetga qaytish</a>
+        </div>
     </form>
-
-    <a href="{% url 'avtomobillar_royxati' %}">
-        Orqaga qaytish
-    </a>
-
-</body>
-</html>
+</div>
+{% endblock %}

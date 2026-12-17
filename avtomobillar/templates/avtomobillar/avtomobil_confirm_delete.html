@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}E'lonni o‘chirish | AVTOBOZOR{% endblock %}
+
+{% block content %}
+<div class="form-card" style="max-width:560px; text-align:center;">
+    <h1>E'lonni o‘chirish</h1>
+    <p class="form-subtitle" style="margin-top:12px; font-size:15px;">
+        Siz haqiqatan ham <strong>{{ avtomobil.marka }} {{ avtomobil.model }} ({{ avtomobil.yil }})</strong> e'lonini o‘chirmoqchimisiz? Bu amalni ortga qaytarib bo‘lmaydi.
+    </p>
+
+    <form method="POST" style="display:flex; justify-content:center; gap:12px; margin-top:24px;">
+        {% csrf_token %}
+        <button type="submit" class="btn-danger" style="padding:12px 22px; font-size:14px;">Ha, o‘chirish</button>
+        <a href="{% url 'dashboard' %}" class="btn-secondary">Bekor qilish</a>
+    </form>
+</div>
+{% endblock %}
